@@ -89,12 +89,13 @@ final class RecordViewController: UIViewController {
                 }
             }
 
-            await mixer.setSessionPreset(.hd1280x720)
-            await mixer.setFrameRate(24)
+            // 降低采集规格，减少 CMBufferQueue 压力
+            await mixer.setSessionPreset(.vga640x480)
+            await mixer.setFrameRate(20)
 
             var videoSettings = await rtmpStream.videoSettings
-            videoSettings.videoSize = CGSize(width: 1280, height: 720)
-            videoSettings.bitRate = 2_000_000
+            videoSettings.videoSize = CGSize(width: 640, height: 480)
+            videoSettings.bitRate = 1_000_000
             videoSettings.profileLevel = kVTProfileLevel_H264_Baseline_AutoLevel as String
             await rtmpStream.setVideoSettings(videoSettings)
 

@@ -78,11 +78,27 @@ final class PlaybackViewController: UIViewController {
             return
         }
         player = AVPlayer(url: url)
-        player?.automaticallyWaitsToMinimizeStalling = false
+        guard let player else { return }
+
+        player.automaticallyWaitsToMinimizeStalling = false
         playerViewController.player = player
-        player?.currentItem?.preferredForwardBufferDuration = 1
-        player?.seek(to: .positiveInfinity) // 跳到直播尽头，减少延迟
-        player?.play()
+        player.currentItem?.preferredForwardBufferDuration = 1
+
+        player.playImmediately(atRate: 1.0)
+        jumpToLiveEdgeIfPossible()
+    }
+
+    /// 跳到直播尾部，避免停在旧片段
+    private func jumpToLiveEdgeIfPossible() {
+        guard let item = player?.currentItem else { return }
+        let ranges = item.seekableTimeRanges
+        guard let last = ranges.last?.timeRangeValue else { return }
+        let livePosition = CMTimeRangeGetEnd(last) - CMTime(seconds: 1, preferredTimescale: 600)
+        player?.seek(
+            to: livePosition,
+            toleranceBefore: .zero,
+            toleranceAfter: .zero
+        )
     }
 
     private func showAlert(title: String, message: String) {
